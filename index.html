@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CatatanKu — Pencatatan Keuangan</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="./">💰 CatatanKu</a>
+    <nav>
+      <a href="#dashboard" class="nav-link active" data-view="dashboard">Dashboard</a>
+      <a href="#riwayat" class="nav-link" data-view="riwayat">Riwayat</a>
+      <button class="btn btn-primary" onclick="bukaModal()">+ Tambah Transaksi</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div id="toast-wrap"></div>
+
+  <!-- ============ VIEW: DASHBOARD ============ -->
+  <section id="view-dashboard">
+    <div class="page-head">
+      <h1>Dashboard</h1>
+      <form class="inline-form" onsubmit="return false">
+        <label for="bulan">Periode:</label>
+        <input type="month" id="bulan" onchange="render()">
+      </form>
+    </div>
+
+    <section class="cards">
+      <div class="card card-saldo">
+        <span class="card-label">Saldo Total (semua waktu)</span>
+        <span class="card-value" id="c-saldo">-</span>
+      </div>
+      <div class="card card-in">
+        <span class="card-label">Pemasukan · <span id="c-bulan-ini">-</span></span>
+        <span class="card-value" id="c-masuk">-</span>
+      </div>
+      <div class="card card-out">
+        <span class="card-label">Pengeluaran · <span id="c-bulan-keluar">-</span></span>
+        <span class="card-value" id="c-keluar">-</span>
+      </div>
+      <div class="card card-in" id="c-selisih-card">
+        <span class="card-label">Selisih Bulan Ini</span>
+        <span class="card-value" id="c-selisih">-</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2>Pengeluaran per Kategori</h2>
+        <ul class="bars" id="bars"></ul>
+        <p class="empty" id="bars-empty" style="display:none">Belum ada pengeluaran pada periode ini.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Transaksi Terbaru</h2>
+          <a href="#riwayat" onclick="setView('riwayat')">Lihat semua →</a>
+        </div>
+        <ul class="tx-list" id="terbaru"></ul>
+        <p class="empty" id="terbaru-empty" style="display:none">Belum ada transaksi. Klik <b>+ Tambah Transaksi</b> untuk memulai.</p>
+      </section>
+    </div>
+
+    <div class="danger-zone">
+      <button class="btn btn-danger-outline" onclick="hapusSemua()">Hapus Semua Data</button>
+      <span class="muted" style="font-size:.85rem">Data contoh bisa dipulihkan dengan menghapus localStorage browser.</span>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: RIWAYAT ============ -->
+  <section id="view-riwayat" style="display:none">
+    <div class="page-head"><h1>Riwayat Transaksi</h1></div>
+
+    <form class="filter-bar" onsubmit="return false">
+      <input type="search" id="f-q" placeholder="Cari deskripsi / kategori…" oninput="renderRiwayat()">
+      <select id="f-jenis" onchange="renderRiwayat()">
+        <option value="">Semua jenis</option>
+        <option value="pemasukan">Pemasukan</option>
+        <option value="pengeluaran">Pengeluaran</option>
+      </select>
+      <select id="f-kategori" onchange="renderRiwayat()"><option value="">Semua kategori</option></select>
+      <select id="f-bulan" onchange="renderRiwayat()"><option value="">Semua bulan</option></select>
+      <button class="btn" type="button" onclick="resetFilter()">Reset</button>
+    </form>
+
+    <section class="summary-strip">
+      <span>Pemasukan: <strong class="in" id="r-masuk">-</strong></span>
+      <span>Pengeluaran: <strong class="out" id="r-keluar">-</strong></span>
+      <span>Selisih: <strong id="r-selisih">-</strong></span>
+      <span id="r-count">0 transaksi</span>
+    </section>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Deskripsi</th>
+              <th class="num">Nominal</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="r-tbody"></tbody>
+      </table>
+    </div>
+    <p class="empty panel" id="r-empty" style="display:none">Tidak ada transaksi yang cocok dengan filter.</p>
+  </section>
+</main>
+
+<!-- ============ MODAL TAMBAH/EDIT ============ -->
+<div id="modal-tambah" class="modal" onclick="if(event.target===this)tutupModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="modal-title">Tambah Transaksi</h2>
+      <button class="icon-btn" onclick="tutupModal()" aria-label="Tutup">✕</button>
+    </div>
+    <form class="form-grid" onsubmit="simpan(event)">
+      <input type="hidden" id="m-id">
+      <div class="field">
+        <label>Jenis</label>
+        <div class="segmented">
+          <label class="seg"><input type="radio" name="jenis" value="pemasukan" onchange="isiKategori(this)"><span class="seg-in">Pemasukan</span></label>
+          <label class="seg"><input type="radio" name="jenis" value="pengeluaran" checked onchange="isiKategori(this)"><span class="seg-out">Pengeluaran</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="m-kategori">Kategori</label>
+        <select id="m-kategori" required></select>
+      </div>
+      <div class="field">
+        <label for="m-jumlah">Nominal (Rp)</label>
+        <input id="m-jumlah" type="number" min="1" step="1" placeholder="cth: 50000" required>
+      </div>
+      <div class="field">
+        <label for="m-tanggal">Tanggal</label>
+        <input id="m-tanggal" type="date" required>
+      </div>
+      <div class="field full">
+        <label for="m-deskripsi">Deskripsi <span class="muted">(opsional)</span></label>
+        <input id="m-deskripsi" type="text" maxlength="200" placeholder="cth: makan siang di kantin">
+      </div>
+      <div class="full actions">
+        <button type="button" class="btn" onclick="tutupModal()">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer class="footer container">
+  Aplikasi Pencatatan Keuangan — versi statis untuk pratinjau UI (data tersimpan di browser / localStorage).
+  <a href="#" onclick="eksporCSV(); return false;">Ekspor CSV</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
