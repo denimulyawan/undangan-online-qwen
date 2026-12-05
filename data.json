@@ -1,0 +1,16 @@
+{
+  "transaksi": [
+    {"id": 1, "jenis": "pemasukan", "kategori": "Gaji", "deskripsi": "Gaji bulanan", "jumlah": 8500000, "tanggal": "2026-12-01"},
+    {"id": 2, "jenis": "pengeluaran", "kategori": "Makanan & Minuman", "deskripsi": "Belanja mingguan di pasar", "jumlah": 420000, "tanggal": "2026-12-02"},
+    {"id": 3, "jenis": "pengeluaran", "kategori": "Transportasi", "deskripsi": "Bensin + tol", "jumlah": 185000, "tanggal": "2026-12-03"},
+    {"id": 4, "jenis": "pengeluaran", "kategori": "Tagihan & Utilitas", "deskripsi": "Listrik & air", "jumlah": 650000, "tanggal": "2026-12-04"},
+    {"id": 5, "jenis": "pemasukan", "kategori": "Bonus", "deskripsi": "Bonus proyek freelance", "jumlah": 1500000, "tanggal": "2026-12-05"},
+    {"id": 6, "jenis": "pengeluaran", "kategori": "Hiburan", "deskripsi": "Nonton bioskop keluarga", "jumlah": 240000, "tanggal": "2026-12-07"},
+    {"id": 7, "jenis": "pengeluaran", "kategori": "Belanja", "deskripsi": "Sepatu lari baru", "jumlah": 799000, "tanggal": "2026-12-08"},
+    {"id": 8, "jenis": "pengeluaran", "kategori": "Kesehatan", "deskripsi": "Apotek: vitamin", "jumlah": 120000, "tanggal": "2026-12-09"},
+    {"id": 9, "jenis": "pengeluaran", "kategori": "Makanan & Minuman", "deskripsi": "Makan siang tim", "jumlah": 155000, "tanggal": "2026-12-10"},
+    {"id": 10, "jenis": "pemasukan", "kategori": "Investasi", "deskripsi": "Dividen reksadana", "jumlah": 320000, "tanggal": "2026-11-28"},
+    {"id": 11, "jenis": "pengeluaran", "kategori": "Cicilan/Utang", "deskripsi": "Cicilan kendaraan", "jumlah": 1800000, "tanggal": "2026-11-25"},
+    {"id": 12, "jenis": "pengeluaran", "kategori": "Pendidikan", "deskripsi": "Langganan kursus online", "jumlah": 275000, "tanggal": "2026-11-20"}
+  ]
+}

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+keuangan.db
+.vercel/
+node_modules/
