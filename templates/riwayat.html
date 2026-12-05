@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Transaksi — Catatan Keuangan{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Riwayat Transaksi</h1>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="search" name="q" placeholder="Cari deskripsi / kategori…" value="{{ f_q }}">
+  <select name="jenis">
+    <option value="">Semua jenis</option>
+    <option value="pemasukan" {{ 'selected' if f_jenis=='pemasukan' }}>Pemasukan</option>
+    <option value="pengeluaran" {{ 'selected' if f_jenis=='pengeluaran' }}>Pengeluaran</option>
+  </select>
+  <select name="kategori">
+    <option value="">Semua kategori</option>
+    {% for k in semua_kategori %}
+      <option value="{{ k }}" {{ 'selected' if f_kategori==k }}>{{ k }}</option>
+    {% endfor %}
+  </select>
+  <select name="bulan">
+    <option value="">Semua bulan</option>
+    {% for b in bulan_list %}
+      <option value="{{ b }}" {{ 'selected' if f_bulan==b }}>{{ b|nama_bulan }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+  <a class="btn" href="{{ url_for('riwayat') }}">Reset</a>
+</form>
+
+<section class="summary-strip">
+  <span>Pemasukan: <strong class="in">{{ total_masuk|rupiah }}</strong></span>
+  <span>Pengeluaran: <strong class="out">{{ total_keluar|rupiah }}</strong></span>
+  <span>Selisih: <strong>{{ (total_masuk - total_keluar)|rupiah }}</strong></span>
+  <span>{{ rows|length }} transaksi</span>
+</section>
+
+{% if rows %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Deskripsi</th>
+        <th class="num">Nominal</th><th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in rows %}
+      <tr>
+        <td>{{ t['tanggal'] }}</td>
+        <td><span class="badge {{ t['jenis'] }}">{{ t['jenis'] }}</span></td>
+        <td>{{ t['kategori'] }}</td>
+        <td class="muted">{{ t['deskripsi'] or '—' }}</td>
+        <td class="num {{ t['jenis'] }}">
+          {{ '+' if t['jenis']=='pemasukan' else '-' }}{{ t['jumlah']|rupiah }}
+        </td>
+        <td class="row-actions">
+          <a class="icon-btn" href="{{ url_for('edit', tid=t['id']) }}" title="Edit">✏️</a>
+          <form method="post" action="{{ url_for('hapus', tid=t['id']) }}"
+                onsubmit="return confirm('Hapus transaksi ini?')">
+            <button class="icon-btn" title="Hapus">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty panel">Tidak ada transaksi yang cocok dengan filter.</p>
+{% endif %}
+{% endblock %}

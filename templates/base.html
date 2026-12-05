@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Catatan Keuangan{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="{{ url_for('dashboard') }}">💰 CatatanKu</a>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('riwayat') }}" class="{{ 'active' if request.endpoint in ('riwayat','edit') }}">Riwayat</a>
+      <button class="btn btn-primary" onclick="bukaModal()">+ Tambah Transaksi</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Modal tambah transaksi -->
+<div id="modal-tambah" class="modal" onclick="if(event.target===this)tutupModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Tambah Transaksi</h2>
+      <button class="icon-btn" onclick="tutupModal()" aria-label="Tutup">✕</button>
+    </div>
+    <form method="post" action="{{ url_for('tambah') }}" class="form-grid">
+      <div class="field">
+        <label>Jenis</label>
+        <div class="segmented">
+          <label class="seg"><input type="radio" name="jenis" value="pemasukan" onchange="isiKategori(this)"><span class="seg-in">Pemasukan</span></label>
+          <label class="seg"><input type="radio" name="jenis" value="pengeluaran" checked onchange="isiKategori(this)"><span class="seg-out">Pengeluaran</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="kategori">Kategori</label>
+        <select id="kategori" name="kategori" required></select>
+      </div>
+      <div class="field">
+        <label for="jumlah">Nominal (Rp)</label>
+        <input id="jumlah" name="jumlah" type="number" min="1" step="1" placeholder="cth: 50000" required>
+      </div>
+      <div class="field">
+        <label for="tanggal">Tanggal</label>
+        <input id="tanggal" name="tanggal" type="date" value="{{ today }}" required>
+      </div>
+      <div class="field full">
+        <label for="deskripsi">Deskripsi <span class="muted">(opsional)</span></label>
+        <input id="deskripsi" name="deskripsi" type="text" maxlength="200" placeholder="cth: makan siang di kantin">
+      </div>
+      <div class="full actions">
+        <button type="button" class="btn" onclick="tutupModal()">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer class="footer container">
+  Aplikasi Pencatatan Keuangan — data tersimpan lokal (SQLite).
+  <a href="{{ url_for('ekspor_csv') }}">Ekspor CSV</a>
+</footer>
+
+<script>
+const KAT_MASUK = {{ kategori_masuk|tojson }};
+const KAT_KELUAR = {{ kategori_keluar|tojson }};
+
+function isiKategori(radio){
+  const sel = document.getElementById('kategori');
+  const list = radio.value === 'pemasukan' ? KAT_MASUK : KAT_KELUAR;
+  sel.innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join('');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const checked = document.querySelector('input[name=jenis]:checked');
+  if (checked) isiKategori(checked);
+});
+function bukaModal(){ document.getElementById('modal-tambah').classList.add('open'); }
+function tutupModal(){ document.getElementById('modal-tambah').classList.remove('open'); }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

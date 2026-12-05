@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Catatan Keuangan{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <form method="get" class="inline-form">
+    <label for="bulan">Periode:</label>
+    <input type="month" id="bulan" name="bulan" value="{{ bulan }}" onchange="this.form.submit()">
+  </form>
+</div>
+
+<section class="cards">
+  <div class="card card-saldo">
+    <span class="card-label">Saldo Total (semua waktu)</span>
+    <span class="card-value">{{ saldo_total|rupiah }}</span>
+  </div>
+  <div class="card card-in">
+    <span class="card-label">Pemasukan · {{ bulan|nama_bulan }}</span>
+    <span class="card-value">{{ total_masuk|rupiah }}</span>
+  </div>
+  <div class="card card-out">
+    <span class="card-label">Pengeluaran · {{ bulan|nama_bulan }}</span>
+    <span class="card-value">{{ total_keluar|rupiah }}</span>
+  </div>
+  <div class="card {{ 'card-in' if selisih >= 0 else 'card-out' }}">
+    <span class="card-label">Selisih Bulan Ini</span>
+    <span class="card-value">{{ selisih|rupiah }}</span>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Pengeluaran per Kategori</h2>
+    {% if per_kategori %}
+      <ul class="bars">
+        {% for k in per_kategori %}
+        <li>
+          <div class="bar-top">
+            <span>{{ k['kategori'] }} <span class="muted">({{ k['jml'] }} transaksi)</span></span>
+            <strong>{{ k['total']|rupiah }}</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: {{ (k['total'] / max_kategori * 100)|round(1) }}%"></div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Belum ada pengeluaran pada periode ini.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Transaksi Terbaru</h2>
+      <a href="{{ url_for('riwayat') }}">Lihat semua →</a>
+    </div>
+    {% if terbaru %}
+      <ul class="tx-list">
+        {% for t in terbaru %}
+        <li class="tx-item">
+          <span class="tx-icon {{ t['jenis'] }}">{{ '↑' if t['jenis']=='pemasukan' else '↓' }}</span>
+          <div class="tx-info">
+            <strong>{{ t['kategori'] }}</strong>
+            <small>{{ t['deskripsi'] or '—' }} · {{ t['tanggal'] }}</small>
+          </div>
+          <span class="tx-jumlah {{ t['jenis'] }}">
+            {{ '+' if t['jenis']=='pemasukan' else '-' }}{{ t['jumlah']|rupiah }}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Belum ada transaksi. Klik <b>+ Tambah Transaksi</b> untuk memulai.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="danger-zone">
+  <form method="post" action="{{ url_for('hapus_semua') }}"
+        onsubmit="return confirm('Yakin ingin menghapus SEMUA data transaksi? Tindakan ini tidak bisa dibatalkan.')">
+    <button class="btn btn-danger-outline">Hapus Semua Data</button>
+  </form>
+</div>
+{% endblock %}
