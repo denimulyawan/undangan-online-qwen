@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Edit Transaksi — Catatan Keuangan{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Edit Transaksi #{{ t['id'] }}</h1>
+  <a class="btn" href="{{ url_for('riwayat') }}">← Kembali</a>
+</div>
+
+<section class="panel form-panel">
+  <form method="post" class="form-grid">
+    <div class="field">
+      <label>Jenis</label>
+      <div class="segmented">
+        <label class="seg">
+          <input type="radio" name="jenis" value="pemasukan"
+                 {{ 'checked' if t['jenis']=='pemasukan' }} onchange="isiKategori(this)">
+          <span class="seg-in">Pemasukan</span>
+        </label>
+        <label class="seg">
+          <input type="radio" name="jenis" value="pengeluaran"
+                 {{ 'checked' if t['jenis']=='pengeluaran' }} onchange="isiKategori(this)">
+          <span class="seg-out">Pengeluaran</span>
+        </label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="kategori">Kategori</label>
+      <select id="kategori" name="kategori" required></select>
+    </div>
+    <div class="field">
+      <label for="jumlah">Nominal (Rp)</label>
+      <input id="jumlah" name="jumlah" type="number" min="1" step="1"
+             value="{{ t['jumlah']|int }}" required>
+    </div>
+    <div class="field">
+      <label for="tanggal">Tanggal</label>
+      <input id="tanggal" name="tanggal" type="date" value="{{ t['tanggal'] }}" required>
+    </div>
+    <div class="field full">
+      <label for="deskripsi">Deskripsi <span class="muted">(opsional)</span></label>
+      <input id="deskripsi" name="deskripsi" type="text" maxlength="200" value="{{ t['deskripsi'] }}">
+    </div>
+    <div class="full actions">
+      <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Set opsi kategori lalu pilih kategori saat ini
+document.addEventListener('DOMContentLoaded', () => {
+  const current = {{ t['kategori']|tojson }};
+  const sel = document.getElementById('kategori');
+  const opts = Array.from(sel.options); // kosong
+  isiKategori(document.querySelector('input[name=jenis]:checked'));
+  sel.value = current;
+  if (!sel.value) { // kategori lama tidak ada di daftar default, tambahkan
+    const o = document.createElement('option');
+    o.value = current; o.textContent = current;
+    sel.appendChild(o); sel.value = current;
+  }
+});
+</script>
+{% endblock %}
